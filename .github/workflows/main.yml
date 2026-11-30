@@ -10,7 +10,7 @@ jobs:
 
     steps:
 
-      # 1. Configure Windows Remote Desktop
+      # 1. Configure RDP
       - name: Configure Core RDP Settings
         shell: powershell
         run: |
@@ -144,7 +144,7 @@ jobs:
 
           "TAILSCALE_IP=$tsIP" >> $env:GITHUB_ENV
 
-          Write-Host "Tailscale connected successfully"
+          Write-Host 'Tailscale connected successfully'
           Write-Host "Tailscale IPv4: $tsIP"
 
       # 5. Verify RDP
@@ -176,7 +176,7 @@ jobs:
           Write-Host 'RDP service is running'
           Write-Host 'RDP port 3389 is reachable'
 
-      # 6. Display Connection Information
+      # 6. Display RDP Information
       - name: Display RDP Information
         shell: powershell
         run: |
@@ -188,11 +188,21 @@ jobs:
           Write-Host '================================'
           Write-Host ''
 
-      # 7. Keep Runner Alive
+      # 7. Keep Runner Alive for a Fixed Time
       - name: Maintain Connection
         shell: powershell
         run: |
-          while ($true) {
-              Write-Host "RDP runner active: $(Get-Date)"
+          $durationMinutes = 330
+          $endTime = (Get-Date).AddMinutes($durationMinutes)
+
+          Write-Host "RDP runner will remain active until $endTime"
+
+          while ((Get-Date) -lt $endTime) {
+              $remaining = $endTime - (Get-Date)
+
+              Write-Host "RDP runner active. Remaining time: $($remaining.Hours)h $($remaining.Minutes)m"
+
               Start-Sleep -Seconds 300
           }
+
+          Write-Host 'Maintain Connection completed successfully'
